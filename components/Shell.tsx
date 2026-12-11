@@ -28,6 +28,7 @@ const NAV: { group: string; items: { href: string; label: string }[] }[] = [
   {
     group: "Body",
     items: [
+      { href: "/coach", label: "Coach" },
       { href: "/workouts", label: "Workouts" },
       { href: "/meals", label: "Meals" },
     ],
