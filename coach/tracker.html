@@ -1,0 +1,254 @@
+<title>Khethiwe's training log</title>
+<meta name="claude:search" content="A phone-first gym training log for a glute-focused recomposition program. Log each session's sets, reps and weights against a five-day plan, see last time's numbers and when to add weight, and record daily weigh-ins and weekly waist and hip measurements. Berry-coloured header, simple line charts for body weight trend and lift progress, like a workout logbook app.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, personal coaching tool
+   IDEA a gym logbook card: today's session laid out like the sheet you carry on the floor
+   PICTURE the live session card (sets as rows) on Train; weight and waist trend lines on Body
+   COLOUR white ground, deep berry header field, blush surfaces, lime green for "ready to add weight"
+   TYPE Archivo wide 800 display + Inter text
+   LAYOUT berry band with title and three live figures, tabs under it, one column card on phone, card plus side history at 900px+ */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#140b10);--ink:light-dark(#1d1218,#f6eaf0);--muted:light-dark(#6b5862,#b9a4ae);--line:light-dark(#eadde3,#35242d);--berry:light-dark(#8a1c4e,#ff7aa8);--band:light-dark(#8a1c4e,#3a0f24);--onband:#fff;--blush:light-dark(#fcf0f4,#21131a);--ready:light-dark(#2f7a12,#b7f06a);--readybg:light-dark(#ecf8e2,#1e2a12);--hip:light-dark(#c4561a,#ffb27a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;margin:0}
+.pad{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+header{background:var(--band);color:var(--onband);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 28px);padding-bottom:20px}
+.wrap{max-width:1100px;margin:0 auto}
+h1{font:800 clamp(30px,6vw,46px)/1.05 Archivo,sans-serif;font-stretch:115%;letter-spacing:-.02em;margin:0 0 16px}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.fig1 b{display:block;font:700 clamp(22px,5vw,30px)/1.1 Archivo,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fig1 span{font-size:13px;opacity:.85}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:4px}
+nav button{flex:1;font:600 15px Inter,sans-serif;background:none;border:0;color:var(--muted);padding:14px 4px;border-bottom:3px solid transparent;cursor:pointer;min-height:48px}
+nav button[aria-selected=true]{color:var(--berry);border-bottom-color:var(--berry)}
+main{padding-block:20px 60px}
+h2{font:700 22px/1.2 Archivo,sans-serif;margin:0 0 4px}
+h3{font:600 17px/1.3 Inter,sans-serif;margin:0}
+.muted{color:var(--muted);font-size:14px}
+.card{background:var(--blush);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+label{font-size:13px;color:var(--muted);display:block}
+input,select,textarea{font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid color-mix(in srgb,var(--muted) 45%,transparent);border-radius:10px;padding:10px;min-height:44px}
+input[type=number]{width:5.2em;text-align:center}
+textarea{width:100%;min-height:70px}
+.btn{font:600 15px Inter,sans-serif;border-radius:10px;border:1px solid var(--berry);background:var(--berry);color:var(--bg);padding:11px 18px;cursor:pointer;min-height:44px}
+.btn.ghost{background:transparent;color:var(--berry)}
+.btn:disabled{opacity:.5;cursor:default}
+.ex{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:12px}
+.exhead{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
+.tgt{font:700 15px Archivo,sans-serif;color:var(--berry);white-space:nowrap}
+.last{font-size:14px;color:var(--muted);margin:4px 0 8px}
+.hint{display:inline-block;font-size:13px;font-weight:600;border-radius:999px;padding:3px 10px;margin-top:4px}
+.hint.go{background:var(--readybg);color:var(--ready)}
+.hint.hold{background:var(--blush);color:var(--muted)}
+.sets{display:grid;grid-template-columns:auto auto auto 1fr;gap:6px 10px;align-items:center}
+.sets .n{font:700 14px Archivo,sans-serif;color:var(--muted);width:2.2em}
+.unit{font-size:13px;color:var(--muted)}
+.small{font:600 13px Inter,sans-serif;background:none;border:0;color:var(--berry);cursor:pointer;padding:8px 0;min-height:36px}
+.grid2{display:grid;gap:16px}
+@media(min-width:900px){.grid2{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:start}.side{position:sticky;top:64px}}
+.hist{list-style:none;margin:0;padding:0}
+.hist li{border-top:1px solid var(--line);padding:10px 0;display:flex;justify-content:space-between;gap:10px}
+.hist li:first-child{border-top:0}
+.chart{position:relative;height:240px;margin-top:8px}
+.chart svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:12px Inter,sans-serif;fill:var(--muted);paint-order:stroke;stroke:var(--blush);stroke-width:4px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:10px;margin-top:10px}
+.stat b{display:block;font:700 22px Archivo,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stat span{font-size:13px;color:var(--muted)}
+.note{border-left:3px solid var(--berry);padding:8px 12px;background:var(--bg);border-radius:0 8px 8px 0;font-size:14px;margin-top:10px}
+.status{font-size:14px;margin-left:8px}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:8px 6px;border-top:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600}
+.legend{display:flex;gap:14px;font-size:13px;color:var(--muted);flex-wrap:wrap}
+.sw{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px}
+@media(max-width:600px){.figs{gap:8px}.fig1 span{font-size:12px}input[type=number]{width:4.4em}}
+</style>
+
+<header class="pad"><div class="wrap">
+<h1>Khethiwe's training log</h1>
+<div class="figs">
+<div class="fig1"><b id="fSess">0 / 5</b><span>sessions this week</span></div>
+<div class="fig1"><b id="fW">--</b><span>7-day avg weight</span></div>
+<div class="fig1"><b id="fWaist">--</b><span>latest waist</span></div>
+</div></div></header>
+
+<nav class="pad" role="tablist"><div class="wrap">
+<button role="tab" data-t="train" aria-selected="true">Train</button>
+<button role="tab" data-t="body" aria-selected="false">Body</button>
+<button role="tab" data-t="progress" aria-selected="false">Progress</button>
+<button role="tab" data-t="plan" aria-selected="false">Plan</button>
+</div></nav>
+
+<main class="pad"><div class="wrap">
+<p id="conn" class="note" hidden></p>
+
+<section id="v-train">
+<div class="grid2">
+<div>
+<div class="row" style="margin-bottom:6px">
+<div><label for="wDate">Date</label><input type="date" id="wDate"></div>
+<div style="flex:1"><label for="wDay">Session</label><select id="wDay" style="width:100%"></select></div>
+</div>
+<p id="restNote" class="muted" hidden>Today is a rest day in your plan. Go for a walk, or pick a session above if you're making one up.</p>
+<div id="form"></div>
+<div class="ex"><label for="wNotes">Notes (how it felt, sleep, anything sore)</label><textarea id="wNotes"></textarea></div>
+<div class="row" style="margin-top:14px"><button class="btn" id="save">Save session</button><span id="saveMsg" class="status muted"></span></div>
+</div>
+<aside class="side card"><h3>Recent sessions</h3><ul class="hist" id="hist"><li class="muted">No sessions logged yet. Your first one will show here.</li></ul></aside>
+</div>
+</section>
+
+<section id="v-body" hidden>
+<div class="grid2">
+<div>
+<div class="card"><h2>Body weight</h2><p class="muted">Daily dots, 7-day average line. Trust the line, not single days.</p>
+<div class="chart" id="cWeight"></div>
+<div class="stats" id="wStats"></div></div>
+<div class="card"><h2>Waist and hips</h2><div class="legend"><span><i class="sw" style="background:var(--berry)"></i>Waist</span><span><i class="sw" style="background:var(--hip)"></i>Hips</span></div>
+<div class="chart" id="cMeas"></div>
+<div class="stats" id="mStats"></div></div>
+</div>
+<div>
+<div class="card"><h3>Morning weigh-in</h3><p class="muted">After the toilet, before food or drink.</p>
+<div class="row"><div><label for="biDate">Date</label><input type="date" id="biDate"></div><div><label for="biKg">kg</label><input type="number" id="biKg" step="0.1" inputmode="decimal"></div><button class="btn" id="biSave">Save</button></div><span id="biMsg" class="status muted"></span></div>
+<div class="card"><h3>Sunday check-in</h3>
+<div class="row"><div><label for="ciDate">Date</label><input type="date" id="ciDate"></div><div><label for="ciWaist">Waist at navel, cm</label><input type="number" id="ciWaist" step="0.1" inputmode="decimal"></div><div><label for="ciHip">Hips at widest, cm</label><input type="number" id="ciHip" step="0.1" inputmode="decimal"></div></div>
+<div class="row" style="margin-top:10px"><div><label for="ciEnergy">Energy 1-5</label><input type="number" id="ciEnergy" min="1" max="5"></div><div><label for="ciSleep">Sleep 1-5</label><input type="number" id="ciSleep" min="1" max="5"></div><div><label for="ciHunger">Hunger 1-5</label><input type="number" id="ciHunger" min="1" max="5"></div></div>
+<label style="margin-top:10px;display:flex;gap:8px;align-items:center;font-size:15px;color:var(--ink)"><input type="checkbox" id="ciPhotos" style="min-height:auto;width:20px;height:20px">Progress photos taken (every 2nd week)</label>
+<label for="ciNotes" style="margin-top:10px">Notes (cycle phase, stress, wins)</label><textarea id="ciNotes"></textarea>
+<div class="row" style="margin-top:10px"><button class="btn" id="ciSave">Save check-in</button><span id="ciMsg" class="status muted"></span></div></div>
+</div>
+</div>
+</section>
+
+<section id="v-progress" hidden>
+<div class="card"><div class="row"><div style="flex:1"><label for="pEx">Exercise</label><select id="pEx" style="width:100%"></select></div></div>
+<h2 id="pHead" style="margin-top:14px">Top set per session</h2><p class="muted">Heaviest weight lifted for the working sets, in kg. Reps shown on each point.</p>
+<div class="chart" id="cLift"></div></div>
+<div class="card"><h2>Best sets so far</h2><div class="tbl"><table><thead><tr><th>Exercise</th><th>Best</th><th>Date</th></tr></thead><tbody id="prs"><tr><td colspan="3" class="muted">Log a session to see your bests.</td></tr></tbody></table></div></div>
+</section>
+
+<section id="v-plan" hidden>
+<div class="card"><h2>Block 1: weeks 1 to 8</h2><p class="muted">Three lower-body days for glutes and legs, two upper-body days for shape and posture, core built in. Week 8 is lighter (deload).</p><div id="planTbl"></div></div>
+<div class="card"><h2>How to progress</h2><p>Stay at one weight and add reps. When <b>every set</b> reaches the top of the range with good form, add the smallest step (2.5 kg barbell or machine, 1 to 2 kg dumbbell) and start back at the bottom of the range. The Train tab shows <span class="hint go">Ready to add weight</span> when you've earned it.</p><p class="muted">Rest 2 to 3 minutes on the first two lifts, 60 to 90 seconds on the rest. Stop any exercise that causes pain and check with a doctor or physio before continuing it.</p></div>
+<div class="card"><h2>Food by hand portions</h2><p>Each of 3 main meals: 1 to 1.5 palms protein, 1 to 2 fists vegetables, 1 cupped hand carbs (2 at the meal nearest training), 1 thumb fat. Plus 1 to 2 protein snacks: yoghurt or amasi, eggs, biltong or milk.</p><p class="muted">Aim for about 100 to 110 g protein and about 1,750 to 1,800 kcal a day. Both are estimates; your weight trend will tell us the real numbers. Also 8,000+ steps, 7 to 9 hours of sleep and 2 to 2.5 L water.</p></div>
+</section>
+</div></main>
+
+<script>
+{
+const PLAN={
+lowerA:{t:"Lower A: glutes",ex:[["Barbell hip thrust",4,6,10,2.5],["Romanian deadlift",3,8,10,2.5],["Bulgarian split squat (each leg)",3,8,12,1],["Cable kickback (each leg)",3,12,15,1],["Hip abduction machine",3,15,20,2.5],["Dead bug (each side)",3,8,8,0]]},
+upperA:{t:"Upper A",ex:[["Lat pulldown",3,8,12,2.5],["Seated DB shoulder press",3,8,12,1],["Seated cable row",3,10,12,2.5],["Incline DB press",3,8,12,1],["Lateral raise",3,12,15,1],["Plank",3,30,45,0,"s"]]},
+lowerB:{t:"Lower B: quads and legs",ex:[["Back squat",4,6,10,2.5],["Leg press (feet high)",3,10,12,5],["Walking lunge (each leg)",3,10,10,1],["Leg extension",3,12,15,2.5],["Leg curl",3,10,12,2.5],["Standing calf raise",3,12,15,2.5]]},
+upperB:{t:"Upper B",ex:[["Assisted pull-up or neutral pulldown",3,6,10,2.5],["DB bench press",3,8,12,1],["One-arm DB row (each arm)",3,10,12,1],["Face pull",3,12,15,2.5],["Biceps curl",2,10,12,1],["Triceps pushdown",2,10,12,2.5],["Cable crunch",3,10,12,2.5]]},
+lowerC:{t:"Lower C: glutes and hamstrings",ex:[["Hip thrust (moderate)",3,10,12,2.5],["B-stance RDL (each leg)",3,8,10,1],["Step-up (each leg)",3,10,10,1],["45-degree back extension",3,12,15,2.5],["Cable pull-through",3,12,15,2.5],["Hip abduction machine",2,20,20,2.5],["Side plank (each side)",3,30,30,0,"s"]]}};
+const DAYMAP={1:"lowerA",2:"upperA",4:"lowerB",5:"upperB",6:"lowerC"};
+const DOW=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const ms=s=>{const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d).getTime()};
+const today=()=>iso(new Date());
+const fmtD=s=>{const d=new Date(ms(s));return `${DOW[d.getDay()]} ${d.getDate()} ${d.toLocaleString("en",{month:"short"})}`};
+let db=null,W=[],WI=[],CI=[],dirty=false,charts={};
+
+/* tabs */
+const tabs=[...document.querySelectorAll("nav button")];
+function show(t){tabs.forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));["train","body","progress","plan"].forEach(v=>$("v-"+v).hidden=v!==t);Object.values(charts).forEach(f=>f());try{localStorage.setItem("tab",t)}catch(e){}}
+tabs.forEach(b=>b.onclick=()=>show(b.dataset.t));
+
+/* plan tab */
+$("planTbl").innerHTML='<div class="tbl"><table><thead><tr><th>Day</th><th>Session</th></tr></thead><tbody>'+Object.entries(DAYMAP).map(([d,k])=>`<tr><td><b>${DOW[d]}</b></td><td><b>${PLAN[k].t}</b><br><span class="muted">${PLAN[k].ex.map(e=>`${e[0]} ${e[1]}x${e[2]===e[3]?e[2]:e[2]+"-"+e[3]}${e[5]?" s":""}`).join("; ")}</span></td></tr>`).join("")+'<tr><td><b>Wed, Sun</b></td><td>Rest. Walk 8,000+ steps.</td></tr></tbody></table></div>';
+
+/* train form */
+$("wDay").innerHTML=Object.entries(PLAN).map(([k,p])=>`<option value="${k}">${p.t}</option>`).join("");
+function setDefaults(){const d=new Date();$("wDate").value=today();const k=DAYMAP[d.getDay()];$("wDay").value=k||"lowerA";$("restNote").hidden=!!k;$("biDate").value=today();$("ciDate").value=today()}
+function lastFor(name,beforeDate){for(const w of W){if(w.date>=beforeDate)continue;const e=(w.exercises||[]).find(x=>x.name===name);if(e&&e.sets&&e.sets.length)return{date:w.date,sets:e.sets}}return null}
+function hintFor(p,last){if(!last)return"";const[,n,lo,hi,inc]=p;const s=last.sets;if(s.length>=n&&s.every(x=>+x.reps>=hi))return inc?`<span class="hint go">Ready to add weight: +${inc} kg</span>`:`<span class="hint go">Ready for a harder version or more ${p[5]?"time":"reps"}</span>`;if(s.some(x=>+x.reps<lo))return`<span class="hint hold">Keep this weight until you hit ${lo}+ on every set</span>`;return`<span class="hint hold">Same weight, beat last time's reps</span>`}
+function renderForm(keep){const k=$("wDay").value,date=$("wDate").value||today(),p=PLAN[k];const existing=W.find(w=>w.id===date+"_"+k);
+$("form").innerHTML=p.ex.map((e,i)=>{const last=lastFor(e[0],date);const saved=existing&&(existing.exercises||[]).find(x=>x.name===e[0]);const rows=saved?saved.sets:Array.from({length:e[1]},()=>({kg:last&&last.sets[0]?last.sets[0].kg:"",reps:""}));
+return`<div class="ex" data-i="${i}"><div class="exhead"><h3>${esc(e[0])}</h3><span class="tgt">${e[1]} x ${e[2]===e[3]?e[2]:e[2]+"-"+e[3]}${e[5]?" s":""}</span></div>
+<div class="last">${last?`Last (${fmtD(last.date)}): ${last.sets.map(s=>`${esc(s.kg||0)} kg x ${esc(s.reps)}`).join(", ")}`:"No previous log. Pick a weight that leaves 1 to 2 reps in reserve."}<br>${hintFor(e,last)}</div>
+<div class="sets">${rows.map((r,j)=>setRow(i,j,r,e[5])).join("")}</div><button class="small" data-add="${i}">+ Add set</button></div>`}).join("");
+$("wNotes").value=existing?existing.notes||"":"";if(!keep)$("saveMsg").textContent=existing?"Editing the session you saved for this date.":"";dirty=false}
+function setRow(i,j,r,u){return`<span class="n">S${j+1}</span><span><input type="number" id="e${i}s${j}kg" step="0.5" inputmode="decimal" value="${esc(r.kg)}" aria-label="Set ${j+1} kg"> <span class="unit">kg</span></span><span><input type="number" id="e${i}s${j}r" inputmode="numeric" value="${esc(r.reps)}" aria-label="Set ${j+1} ${u?"seconds":"reps"}"> <span class="unit">${u?"sec":"reps"}</span></span><span></span>`}
+$("form").addEventListener("click",ev=>{const a=ev.target.dataset.add;if(a===undefined)return;const box=$("form").querySelector(`.ex[data-i="${a}"] .sets`);const j=box.querySelectorAll(".n").length;const prev=$(`e${a}s${j-1}kg`);box.insertAdjacentHTML("beforeend",setRow(+a,j,{kg:prev?prev.value:"",reps:""},PLAN[$("wDay").value].ex[a][5]));dirty=true});
+$("form").addEventListener("input",()=>{dirty=true});
+$("wNotes").addEventListener("input",()=>{dirty=true});
+$("wDay").onchange=()=>{$("restNote").hidden=true;renderForm()};
+$("wDate").onchange=()=>{const d=new Date(ms($("wDate").value));const k=DAYMAP[d.getDay()];if(k)$("wDay").value=k;$("restNote").hidden=!!k;renderForm()};
+$("save").onclick=async()=>{if(!db){$("saveMsg").textContent="Saving isn't available in this view. Open the tracker signed in to Claude.";return}
+const k=$("wDay").value,date=$("wDate").value||today(),p=PLAN[k];
+const exercises=p.ex.map((e,i)=>{const sets=[];for(let j=0;$(`e${i}s${j}kg`);j++){const kg=$(`e${i}s${j}kg`).value,r=$(`e${i}s${j}r`).value;if(r!=="")sets.push({kg:kg===""?0:+kg,reps:+r})}return{name:e[0],sets}}).filter(e=>e.sets.length);
+if(!exercises.length){$("saveMsg").textContent="Fill in at least one set's reps first.";return}
+$("save").disabled=true;$("saveMsg").textContent="Saving...";
+try{await db.collection("workouts").doc(date+"_"+k).set({date,day:k,title:p.t,exercises,notes:$("wNotes").value.trim(),savedAt:new Date().toISOString()});$("saveMsg").textContent="Saved. Nice work.";dirty=false}catch(e){$("saveMsg").textContent=e&&e.code==="quota_exceeded"?"Storage is full. Tell your coach.":"Couldn't save. Check your connection and try again."}
+$("save").disabled=false};
+
+/* history */
+function renderHist(){$("hist").innerHTML=W.length?W.slice(0,12).map(w=>`<li><span><b>${fmtD(w.date)}</b><br><span class="muted">${esc(w.title)}</span></span><span class="muted" style="text-align:right">${(w.exercises||[]).reduce((a,e)=>a+e.sets.length,0)} sets<br><button class="small" data-open="${esc(w.id)}">Open</button></span></li>`).join(""):'<li class="muted">No sessions logged yet. Your first one will show here.</li>'}
+$("hist").addEventListener("click",ev=>{const id=ev.target.dataset.open;if(!id)return;const w=W.find(x=>x.id===id);if(!w)return;$("wDate").value=w.date;$("wDay").value=w.day;$("restNote").hidden=true;renderForm();window.scrollTo({top:0,behavior:"smooth"})});
+
+/* body */
+async function saveDoc(path,data,msgEl,ok){if(!db){$(msgEl).textContent="Saving isn't available in this view.";return}try{await db.doc(path).set(data);$(msgEl).textContent=ok}catch(e){$(msgEl).textContent="Couldn't save. Try again."}}
+$("biSave").onclick=()=>{const v=parseFloat($("biKg").value),d=$("biDate").value;if(!d||!(v>25&&v<200)){$("biMsg").textContent="Enter a weight in kg.";return}saveDoc("weighins/"+d,{date:d,kg:v,savedAt:new Date().toISOString()},"biMsg","Saved.").then(()=>{$("biKg").value=""})};
+$("ciSave").onclick=()=>{const d=$("ciDate").value;if(!d)return;const n=id=>{const v=parseFloat($(id).value);return isNaN(v)?null:v};const data={date:d,waist:n("ciWaist"),hips:n("ciHip"),energy:n("ciEnergy"),sleep:n("ciSleep"),hunger:n("ciHunger"),photos:$("ciPhotos").checked,notes:$("ciNotes").value.trim(),savedAt:new Date().toISOString()};if(data.waist==null&&data.hips==null&&!data.notes){$("ciMsg").textContent="Add at least waist, hips or a note.";return}saveDoc("checkins/"+d,data,"ciMsg","Check-in saved.")};
+function avg7(){const pts=WI.map(w=>({x:ms(w.date),y:w.kg})).sort((a,b)=>a.x-b.x);return pts.map(p=>{const win=pts.filter(q=>q.x<=p.x&&q.x>p.x-7*864e5);return{x:p.x,y:win.reduce((a,q)=>a+q.y,0)/win.length}})}
+function stat(lbl,val){return`<div class="stat"><b>${esc(val)}</b><span>${lbl}</span></div>`}
+function renderBody(){const a=avg7();const last=a[a.length-1];$("fW").textContent=last?last.y.toFixed(1)+" kg":"--";
+let ch="--";if(last){const ref=a.filter(p=>p.x<=last.x-14*864e5).pop();if(ref)ch=((last.y-ref.y)/2).toFixed(2)+" kg/wk"}
+$("wStats").innerHTML=stat("7-day average",last?last.y.toFixed(1)+" kg":"--")+stat("Change, last 2 weeks",ch)+stat("Weigh-ins logged",String(WI.length));
+const c=[...CI].sort((x,y)=>x.date<y.date?-1:1),wz=c.filter(x=>x.waist!=null),hp=c.filter(x=>x.hips!=null);
+$("fWaist").textContent=wz.length?wz[wz.length-1].waist+" cm":"--";
+const dlt=arr=>arr.length>1?((arr[arr.length-1][arr.k]-arr[0][arr.k])>0?"+":"")+(arr[arr.length-1][arr.k]-arr[0][arr.k]).toFixed(1)+" cm":"--";wz.k="waist";hp.k="hips";
+$("mStats").innerHTML=stat("Waist since start",dlt(wz))+stat("Hips since start",dlt(hp))+stat("Check-ins",String(c.length));
+chart("cWeight",[{pts:WI.map(w=>({x:ms(w.date),y:w.kg})),col:"--muted",dots:1},{pts:a,col:"--berry",line:1}],"kg");
+chart("cMeas",[{pts:wz.map(x=>({x:ms(x.date),y:x.waist})),col:"--berry",line:1,dots:1},{pts:hp.map(x=>({x:ms(x.date),y:x.hips})),col:"--hip",line:1,dots:1}],"cm")}
+
+/* progress */
+function topSet(e){return e.sets.reduce((b,s)=>(+s.kg>+b.kg||(+s.kg===+b.kg&&+s.reps>+b.reps))?s:b,e.sets[0])}
+function renderProgress(){const names=[...new Set(W.flatMap(w=>(w.exercises||[]).map(e=>e.name)))];const sel=$("pEx"),cur=sel.value;
+sel.innerHTML=names.length?names.map(n=>`<option>${esc(n)}</option>`).join(""):"<option>No lifts logged yet</option>";if(names.includes(cur))sel.value=cur;
+const name=sel.value;const pts=W.filter(w=>(w.exercises||[]).some(e=>e.name===name)).map(w=>{const t=topSet(w.exercises.find(e=>e.name===name));return{x:ms(w.date),y:+t.kg,lab:t.reps}}).sort((a,b)=>a.x-b.x);
+$("pHead").textContent=names.length?name+": top set per session":"Top set per session";
+chart("cLift",[{pts,col:"--berry",line:1,dots:1,labels:1}],"kg");
+const best={};W.forEach(w=>(w.exercises||[]).forEach(e=>{const t=topSet(e);const b=best[e.name];if(!b||+t.kg>+b.kg||(+t.kg===+b.kg&&+t.reps>+b.reps))best[e.name]={kg:t.kg,reps:t.reps,date:w.date}}));
+const rows=Object.entries(best);$("prs").innerHTML=rows.length?rows.map(([n,b])=>`<tr><td>${esc(n)}</td><td style="white-space:nowrap">${esc(b.kg)} kg x ${esc(b.reps)}</td><td style="white-space:nowrap">${fmtD(b.date)}</td></tr>`).join(""):'<tr><td colspan="3" class="muted">Log a session to see your bests.</td></tr>'}
+$("pEx").onchange=renderProgress;
+
+/* chart */
+function chart(id,series,unit){const el=$(id);const draw=()=>{const Wd=el.clientWidth,H=el.clientHeight;if(!Wd)return;const all=series.flatMap(s=>s.pts);
+if(!all.length){el.innerHTML=`<svg><text x="${Wd/2}" y="${H/2}" text-anchor="middle">Nothing logged yet</text></svg>`;return}
+const L=44,R=16,T=18,B=28;let x0=Math.min(...all.map(p=>p.x)),x1=Math.max(...all.map(p=>p.x));if(x1-x0<6*864e5){x0-=3*864e5;x1+=3*864e5}
+let y0=Math.min(...all.map(p=>p.y)),y1=Math.max(...all.map(p=>p.y));const padY=Math.max((y1-y0)*.15,1);y0=Math.floor(y0-padY);y1=Math.ceil(y1+padY);
+const X=x=>L+(x-x0)/(x1-x0)*(Wd-L-R),Y=y=>T+(1-(y-y0)/(y1-y0))*(H-T-B);const col=v=>`var(${v})`;
+let g="";const step=Math.max(1,Math.ceil((y1-y0)/4));for(let v=y0;v<=y1;v+=step)g+=`<line x1="${L}" x2="${Wd-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${v}</text>`;
+g+=`<text x="${L-6}" y="${T-6}" text-anchor="end">${unit}</text>`;const nT=Wd<520?3:5;for(let i=0;i<nT;i++){const t=x0+(x1-x0)*i/(nT-1);const d=new Date(t);g+=`<text x="${X(t)}" y="${H-8}" text-anchor="${i===0?"start":i===nT-1?"end":"middle"}">${d.getDate()} ${d.toLocaleString("en",{month:"short"})}</text>`}
+series.forEach(s=>{const p=[...s.pts].sort((a,b)=>a.x-b.x);if(s.line&&p.length>1)g+=`<polyline fill="none" stroke="${col(s.col)}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" points="${p.map(q=>X(q.x)+","+Y(q.y)).join(" ")}"/>`;
+if(s.dots||p.length===1)p.forEach(q=>{g+=`<circle cx="${X(q.x)}" cy="${Y(q.y)}" r="${s.line?4:3}" fill="${col(s.col)}" opacity="${s.line?1:.55}"/>`;if(s.labels)g+=`<text x="${X(q.x)}" y="${Y(q.y)-9}" text-anchor="middle">x${esc(q.lab)}</text>`})});
+el.innerHTML=`<svg viewBox="0 0 ${Wd} ${H}">${g}</svg>`};charts[id]=draw;if(!el._ro){el._ro=new ResizeObserver(draw);el._ro.observe(el)}draw()}
+
+function renderAll(){const mon=new Date();mon.setHours(0,0,0,0);mon.setDate(mon.getDate()-((mon.getDay()+6)%7));$("fSess").textContent=W.filter(w=>ms(w.date)>=mon.getTime()).length+" / 5";renderHist();renderBody();renderProgress()}
+
+/* boot */
+setDefaults();renderForm();renderAll();
+try{const t=localStorage.getItem("tab");if(t&&$("v-"+t))show(t)}catch(e){}
+(async()=>{const timer=setTimeout(()=>{const c=$("conn");c.hidden=false;c.textContent="Can't reach your saved data yet. Check your connection; it will load when it can."},10000);
+db=await (window.claude?.use?window.claude.use("db"):Promise.resolve(null)).catch(()=>null);
+if(!db){clearTimeout(timer);const c=$("conn");c.hidden=false;c.textContent="Saving is off in this view. Open the tracker in the Claude app or claude.ai while signed in.";return}
+const done=snap=>{if(!snap.metadata.fromCache){clearTimeout(timer);$("conn").hidden=true}};
+const onErr=()=>{clearTimeout(timer);const c=$("conn");c.hidden=false;c.textContent="Your data couldn't load right now. Reopen the tracker later."};
+db.collection("workouts").orderBy("date","desc").limit(500).onSnapshot(s=>{W=s.docs.map(d=>({id:d.id,...d.data()}));done(s);if(!dirty)renderForm(true);renderAll()},onErr);
+db.collection("weighins").orderBy("date","asc").limit(800).onSnapshot(s=>{WI=s.docs.map(d=>d.data()).filter(x=>typeof x.kg==="number");done(s);renderBody()},onErr);
+db.collection("checkins").orderBy("date","asc").limit(300).onSnapshot(s=>{CI=s.docs.map(d=>d.data());done(s);renderBody()},onErr);
+})();
+}
+</script>
