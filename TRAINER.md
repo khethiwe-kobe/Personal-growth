@@ -141,11 +141,19 @@ Program review at the end of each 8-week block.
 
 ## Tracker
 
-- Phone tracker (claude.ai Artifact): logs workouts, sets, reps and weights, daily weigh-ins
-  and weekly measurements, with progress charts. Data is stored in the artifact's database,
-  so it syncs across devices. Source file: `coach/tracker.html`.
-- Artifact link: https://claude.ai/artifact/XMrmcwfw4CG1kH6aW3yKzM (private to Khethiwe; database rules: read and write need Editor or Owner)
-- Data paths: `workouts/<date>_<day>`, `weighins/<date>`, `checkins/<date>`.
+- **Main tracker (her bookmark):** the Coach page in the Selah web app,
+  https://khethiwe-kobe.github.io/Personal-growth/coach/ (live once the coach PR is merged
+  and the GitHub Pages deploy succeeds). Source: `app/coach/page.tsx`. She doesn't have the
+  Claude app on her phone, which is why it lives here.
+- Data: browser storage keys `pg:coach-workouts`, `pg:coach-weighins`, `pg:coach-checkins`.
+  These sync across devices through Selah's Supabase cloud sync once she signs in under
+  Settings with her email (magic link). Not signed in means this device only.
+- To read her logs as coach: ask her for a backup from Settings, Backup & restore, or have
+  her paste her numbers at check-in. Claude cannot read the Supabase data directly.
+- Older claude.ai artifact version (needs Claude, not used): https://claude.ai/artifact/XMrmcwfw4CG1kH6aW3yKzM,
+  source `coach/tracker.html`.
+- Note: the repo is **public**, so this file and the page code can be seen by anyone. Her
+  logged data is not in the repo.
 
 ## Open questions for Khethiwe
 1. Is 7:00 the time you train (am or pm), or how long a session lasts?
@@ -158,3 +166,4 @@ Program review at the end of each 8-week block.
 | Date | 7-day avg weight | Waist | Hips | Lifts / notes | Changes made |
 |---|---|---|---|---|---|
 | 2026-12-11 | about 55 kg (her estimate) | not yet measured | not yet measured | Intake done. Block 1 starts Mon 2026-12-14. | Plan created |
+| 2026-12-11 | | | | She has no Claude app on her phone and wants a normal bookmark link | Tracker moved into Selah as /coach; fixed the failing Pages build |
